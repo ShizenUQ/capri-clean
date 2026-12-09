@@ -1,0 +1,147 @@
+/* Android layout for the CapriCore main page. Colours, fonts and component
+   styles come from the source's styles.css and cyberpunk.css; this file only
+   re-places them for a portrait phone screen. */
+:root {
+  font-size: 15px;
+  --sheet-bg: #07121cf2;
+  --sheet-line: #98d9e760;
+}
+html,
+body {
+  background:
+    radial-gradient(ellipse at 50% 75%, color-mix(in srgb, #8ef5ed 12%, transparent), transparent 67%),
+    #080d13;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[hidden] {
+  display: none !important;
+}
+/* The source lays the page out with absolute positions driven by these
+   variables; only their values change for a phone-sized portrait screen. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --toolbar-button-size: 40px;
+  --toolbar-gap: 6px;
+  --toolbar-top: calc(10px + var(--safe-top));
+  --reply-min-height: 92px;
+  --dock-height: 64px;
+  --home-frame-top: calc(var(--toolbar-top) + 2 * var(--toolbar-button-size) + 168px);
+}
+#handle,
+#quick-actions,
+#subtitle-stage,
+#portrait-panel {
+  left: 12px;
+  right: 12px;
+}
+#handle {
+  cursor: default;
+}
+#quick-actions button:where(:not(.toolbar-readout)) {
+  width: 40px;
+  height: 40px;
+}
+#quick-actions .toolbar-group {
+  gap: 6px;
+}
+#compact-status {
+  display: none;
+}
+#subtitle-stage {
+  top: calc(var(--toolbar-top) + 2 * var(--toolbar-button-size) + var(--toolbar-gap) + 14px);
+}
+#subtitle-scroll {
+  max-height: 150px;
+  overflow-y: auto;
+}
+#portrait-panel {
+  bottom: calc(var(--dock-height) + var(--safe-bottom) + 24px);
+}
+#sprite-region {
+  left: 12px;
+  right: 12px;
+  width: auto;
+  height: auto;
+  top: var(--home-frame-top);
+  bottom: calc(var(--dock-height) + var(--safe-bottom) + 24px);
+  cursor: default;
+}
+#input-dock {
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + var(--safe-bottom));
+}
+.composer {
+  min-height: 52px;
+  align-items: center;
+}
+.composer-entry {
+  flex: 1;
+  min-width: 0;
+}
+#message {
+  width: 100%;
+  font-size: 16px; /* keeps Android from zooming the field */
+  max-height: 120px;
+}
+#send {
+  min-width: 44px;
+  min-height: 44px;
+}
+#history-panel,
+#settings-sheet {
+  position: absolute;
+  z-index: 30;
+  inset: calc(8px + var(--safe-top)) 8px calc(8px + var(--safe-bottom));
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--sheet-bg);
+  border: 1px solid var(--sheet-line);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: var(--cyan);
+  letter-spacing: 2px;
+}
+.sheet-head button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.sheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sheet-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--sheet-line);
+}
+.sheet-list em {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 12px;
+}
+.history-item {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.history-item strong {
+  color: var(--pink);
+  letter-spacing: 2px;
+}
