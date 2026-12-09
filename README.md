@@ -1,4 +1,4 @@
-# CapriCore for Android — build 1 (main page)
+# CapriCore for Android — build 2 (chat + voice)
 
 Port of CapriCore 1.4.3 (GPL-3.0). The interface is the source's own HTML/CSS/JS
 (styles.css, cyberpunk.css, Exo 2, the animation director and sprite modules),
@@ -8,7 +8,7 @@ hosted in a WebView. Only the layout variables are changed for a phone
 ## What this build has
 - Main page: header, toolbar, subtitle box, Capri frame, composer, history and settings sheets.
 - Sprite catalogue loader + the source's animation director (runs with the Capri art pack).
-- No AI yet: sending a message shows a placeholder. API providers are build 2.
+- Build 2: API providers (Gemini, Claude, OpenRouter, DeepSeek, Hugging Face, ProxyAPI, Custom), encrypted keys, streaming chat, Fish Audio voice that speaks sentence by sentence.
 
 ## Build (no Android Studio needed)
 1. In Termux, from this folder: `sh setup-repo.sh capricore-android`

@@ -7,7 +7,6 @@ import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -15,7 +14,6 @@ import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
 import androidx.webkit.WebViewAssetLoader.InternalStoragePathHandler
-import org.json.JSONObject
 import java.io.File
 
 /**
@@ -34,14 +32,6 @@ class MainActivity : Activity() {
         private val prefix: String,
     ) : WebViewAssetLoader.PathHandler {
         override fun handle(path: String): WebResourceResponse? = inner.handle(prefix + path)
-    }
-
-    private inner class Bridge {
-        @JavascriptInterface
-        fun info(): String {
-            val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "dev"
-            return JSONObject().put("versionName", version).put("core", "1.4.3").toString()
-        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -65,7 +55,6 @@ class MainActivity : Activity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.mediaPlaybackRequiresUserGesture = false
-            addJavascriptInterface(Bridge(), "CapriNative")
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(
                     view: WebView,
@@ -82,6 +71,7 @@ class MainActivity : Activity() {
                 }
             }
         }
+        web.addJavascriptInterface(NativeBridge(this, web), "CapriNative")
         setContentView(web)
         if (savedInstanceState == null) {
             web.loadUrl("https://${WebViewAssetLoader.DEFAULT_DOMAIN}/index.html")

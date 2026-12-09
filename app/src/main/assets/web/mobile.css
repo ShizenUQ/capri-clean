@@ -3,7 +3,7 @@
    re-places them for a portrait phone screen. */
 :root {
   font-size: 15px;
-  --sheet-bg: #07121cf2;
+  --sheet-bg: #07121c;
   --sheet-line: #98d9e760;
 }
 html,
@@ -144,4 +144,150 @@ body {
 .history-item strong {
   color: var(--pink);
   letter-spacing: 2px;
+}
+
+/* Chat, settings and voice (build 2) */
+#subtitle-text[data-tone='error'] {
+  color: var(--pink);
+}
+#notice {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+#stop {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--pink);
+}
+.sheet-head strong {
+  flex: 1;
+  margin-left: 8px;
+}
+#settings-back {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 22px;
+}
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--sheet-line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.menu-item small {
+  color: var(--muted);
+  text-align: right;
+}
+.menu-item[disabled] {
+  opacity: 0.45;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.chip {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--sheet-line);
+  background: #0a1720;
+  color: var(--muted);
+  font: inherit;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--cyan);
+  background: #12303a;
+  color: var(--cyan);
+}
+.field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.field > span {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.field input,
+.field select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--sheet-line);
+  border-radius: 0;
+  background: #0a1720;
+  color: #e6eff1;
+  font: inherit;
+  font-size: 16px;
+  user-select: text;
+}
+.field input:focus,
+.field select:focus {
+  border-color: var(--cyan);
+  outline: none;
+}
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin-bottom: 8px;
+}
+.toggle-row input {
+  width: 24px;
+  height: 24px;
+  accent-color: #8ef5ed;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+.btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--cyan);
+  background: #0e2a33;
+  color: var(--cyan);
+  font: inherit;
+  letter-spacing: 1px;
+}
+.btn.secondary {
+  border-color: var(--sheet-line);
+  background: #0a1720;
+  color: #d5e4e7;
+}
+.btn.danger {
+  border-color: var(--pink);
+  background: #0a1720;
+  color: var(--pink);
+}
+.status {
+  min-height: 1.4em;
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.status[data-tone='ok'] {
+  color: #8ef5ed;
+}
+.status[data-tone='error'] {
+  color: var(--pink);
+}
+.hint {
+  color: var(--muted);
+  font-size: 12px;
 }
