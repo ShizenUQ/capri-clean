@@ -65,7 +65,7 @@
       </div>
       <div id="avatar-viewport">
         <div id="sprite-region">
-          <img id="sprite" src="/default/avatar.png" alt="Capri" draggable="false" />
+          <canvas id="sprite" width="960" height="960" role="img" aria-label="Capri"></canvas>
         </div>
       </div>
       <section id="input-dock" aria-label="Message Capri">
@@ -83,6 +83,10 @@
         <div class="sheet-head"><strong>Conversation</strong><button id="history-close" type="button" aria-label="Close">✕</button></div>
         <p id="history-empty">No messages yet.</p>
         <div id="history-list"></div>
+      </section>
+      <section id="gallery-sheet" aria-label="Avatar gallery" hidden>
+        <div class="sheet-head"><button id="gallery-back" type="button" aria-label="Back">‹</button><strong>Avatar gallery</strong><button id="gallery-close" type="button" aria-label="Close">✕</button></div>
+        <div id="gallery-body" class="avatar-gallery"></div>
       </section>
       <section id="settings-sheet" aria-label="Settings" hidden>
         <div class="sheet-head"><button id="settings-back" type="button" aria-label="Back" hidden>‹</button><strong id="settings-title">Settings</strong><button id="settings-close" type="button" aria-label="Close">✕</button></div>

@@ -1,3 +1,4 @@
+import { VOICE_EFFECT_PRESETS } from './voice-effects-settings.js';
 import { PROVIDERS, loadSettings, saveSettings, providerConfig, chatRequest } from './providers.js';
 import { hasKey, saveKey, clearKey, streamChat, listModels, speak, stopSpeaking, onTts, hasNative } from './native.js';
 
@@ -19,6 +20,7 @@ let body;
 let title;
 let back;
 let onChange = () => {};
+let openGallery = () => {};
 
 export const getSettings = () => settings;
 
@@ -60,7 +62,7 @@ function homeView() {
     menuItem('API providers', `${active.label} · ${hasKey(active.id) ? 'key saved' : 'no key'}`, 'providers'),
     menuItem('Voice (Fish Audio)', `${voice.enabled ? 'on' : 'off'} · ${hasKey('fish') ? 'key saved' : 'no key'}`, 'voice'),
     menuItem('Personality', 'next build', null),
-    menuItem('Avatar gallery', 'next build', null),
+    h('button', { type: 'button', class: 'menu-item', onclick: () => openGallery() }, h('span', {}, 'Avatar gallery'), h('small', {}, 'poses · expressions · animations')),
   ];
 }
 
@@ -187,6 +189,13 @@ function voiceView() {
   });
   const reference = input({ value: voice.referenceId, placeholder: 'Capri voice model ID' });
   const model = input({ value: voice.model, placeholder: 's2.1-pro-free' });
+  const effect = h(
+    'select',
+    {},
+    Object.keys(VOICE_EFFECT_PRESETS).map((name) =>
+      h('option', { value: name, selected: name === (voice.effect ?? 'cybernetic') }, name === 'clean' ? 'clean (no effect)' : name),
+    ),
+  );
   const latency = h(
     'select',
     {},
@@ -201,6 +210,7 @@ function voiceView() {
         referenceId: reference.value.trim(),
         model: model.value.trim() || 's2.1-pro-free',
         latency: latency.value,
+        effect: effect.value,
       },
     });
     const typed = key.value.trim();
@@ -219,11 +229,13 @@ function voiceView() {
     if (!hasKey('fish')) return note.set('Save a Fish Audio key first.', 'error');
     note.set('Asking Fish Audio…');
     const off = onTts((event) => {
-      if (event.e === 'start') note.set('Playing ✓', 'ok');
-      else if (event.e === 'error') {
+      if (event.e === 'chunk') {
+        off();
+        note.set('Playing ✓', 'ok');
+      } else if (event.e === 'error') {
         off();
         note.set(event.message, 'error');
-      } else if (event.e === 'end') off();
+      }
     });
     speak('Hey. I am here, and my voice is working.', settings.voice);
   };
@@ -233,6 +245,7 @@ function voiceView() {
     field('Fish Audio API key', key),
     field('Voice model ID', reference),
     field('Model', model),
+    field('Voice effect', effect),
     field('Latency', latency),
     h(
       'div',
@@ -255,7 +268,7 @@ function voiceView() {
       ),
     ),
     note,
-    h('p', { class: 'hint' }, '“balanced” starts speaking sooner. Capri talks sentence by sentence while the reply is still being written.'),
+    h('p', { class: 'hint' }, '“balanced” starts speaking sooner. Capri talks sentence by sentence while the reply is still being written. The effect adds the glitch you hear on PC; choose clean for none.'),
   ];
 }
 
@@ -279,7 +292,8 @@ function go(view) {
 }
 
 /** Sets up the settings sheet. onSettings fires whenever settings change. */
-export function setupSettings(onSettings) {
+export function setupSettings(onSettings, onGallery = () => {}) {
+  openGallery = onGallery;
   body = document.getElementById('settings-body');
   title = document.getElementById('settings-title');
   back = document.getElementById('settings-back');

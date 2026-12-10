@@ -63,11 +63,73 @@ function build(manifest, base, source) {
   };
 }
 
+const POSES = 'assets/capri/sprites/poses-v2/runtime-poses.json';
+const MUSIC = 'assets/default/capri-music-v1/runtime-music.json';
+const INTRO = 'assets/capri/intro-v1/runtime-intro.json';
+const dirOf = (path) => path.slice(0, path.lastIndexOf('/') + 1);
+
+async function optional(url) {
+  try {
+    return await getJson(url);
+  } catch {
+    return null;
+  }
+}
+
+/** Poses, music frames, the startup animation and the hanging cels that ship with the pack. */
+async function loadExtras(root, catalog) {
+  const [poses, music, intro] = await Promise.all([
+    optional(root + POSES),
+    optional(root + MUSIC),
+    optional(root + INTRO),
+  ]);
+  const frame = (item, base, kind) =>
+    Object.freeze({
+      id: item.id,
+      frameId: item.id,
+      pose: item.pose,
+      label: item.label ?? item.id,
+      kind,
+      anchor: item.anchor,
+      visibleBounds: item.visibleBounds,
+      mouth: item.mouth,
+      url: base + item.file,
+    });
+  const known = new Set(catalog.frames.map((f) => f.id));
+  for (const item of poses?.sprites ?? [])
+    if (!known.has(item.id) && /^[a-zA-Z0-9_-]+\.png$/.test(item.file))
+      catalog.frames.push(frame(item, `${root}${dirOf(POSES)}PNG/`, 'reviewed_pose'));
+  for (const item of music?.frames ?? [])
+    if (!known.has(item.id) && /^[a-zA-Z0-9_-]+\.png$/.test(item.file))
+      catalog.frames.push(frame(item, root + dirOf(MUSIC), 'reviewed_music'));
+  catalog.intro = intro?.frames?.length
+    ? {
+        fps: intro.fps,
+        frames: intro.frames.map((item) => ({
+          id: item.id,
+          ms: item.ms,
+          url: `${root}${dirOf(INTRO)}${item.file}`,
+        })),
+      }
+    : null;
+  catalog.music = music
+    ? {
+        notes: (music.notes ?? []).map((note) => ({ id: note.id, url: root + dirOf(MUSIC) + note.file })),
+        emitters: Object.fromEntries((music.frames ?? []).map((item) => [item.id, item.emitters ?? []])),
+      }
+    : null;
+  catalog.waveUrl = `${root}assets/default/capri-wave.webp`;
+  catalog.celBase = `${root}assets/default/hanging-cels/`;
+  catalog.faceBase = '/default/capri-face/';
+  return catalog;
+}
+
 export async function loadCatalog() {
   for (const root of PACK_ROOTS) {
     try {
       const base = `${root}${PACK_MANIFEST.slice(0, PACK_MANIFEST.lastIndexOf('/') + 1)}`;
-      return build(await getJson(root + PACK_MANIFEST), base, 'capri-pack');
+      const catalog = build(await getJson(root + PACK_MANIFEST), base, 'capri-pack');
+      return await loadExtras(root, catalog);
     } catch {
       /* try the next location, then the fallback symbol */
     }

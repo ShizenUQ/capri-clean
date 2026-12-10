@@ -1,7 +1,9 @@
-import { AnimationDirector, SpriteImages } from './js/animation-director.js';
 import { loadCatalog } from './js/catalog.js';
 import { Chat } from './js/chat.js';
-import { onTts, stopSpeaking } from './js/native.js';
+import { Gallery } from './js/gallery.js';
+import { onStopSpeaking, onTts, stopSpeaking } from './js/native.js';
+import { CapriStage, loadFacePatches } from './js/stage.js';
+import { VoicePlayer } from './js/voice-player.js';
 import { getSettings, resetSettingsView, setVoiceEnabled, setupSettings, settingsBack } from './js/settings.js';
 
 const $ = (id) => document.getElementById(id);
@@ -11,7 +13,22 @@ const send = $('send');
 const stop = $('stop');
 const state = { typing: false, speaking: false, active: false, busy: false };
 let chat;
+let stage = null;
+let gallery = null;
+let catalogRef = null;
 let noticeTimer = 0;
+let gotMood = false;
+const voice = new VoicePlayer({
+  onStart: () => {
+    state.speaking = true;
+    idleSignal();
+  },
+  onEnd: () => {
+    state.speaking = false;
+    idleSignal();
+  },
+});
+onStopSpeaking(() => voice.stop());
 
 function nativeInfo() {
   try {
@@ -48,6 +65,10 @@ function setupSheets() {
   }
   // The Android back button steps back, then closes a sheet, then leaves the app.
   window.capriBack = () => {
+    if (!$('gallery-sheet').hidden) {
+      closeGallery(true);
+      return true;
+    }
     if (!$('settings-sheet').hidden && settingsBack()) return true;
     for (const [sheet, open] of pairs)
       if (!sheet.hidden) {
@@ -56,6 +77,22 @@ function setupSheets() {
       }
     return false;
   };
+}
+
+function openGallery() {
+  const sheet = $('gallery-sheet');
+  if (!gallery) {
+    const root = $('gallery-body');
+    if (stage && catalogRef) gallery = new Gallery(root, catalogRef, stage.bank);
+    else root.textContent = 'Add the Capri art pack to use the gallery.';
+  }
+  toggleSheet($('settings-sheet'), $('settings-open'), false);
+  sheet.hidden = false;
+}
+function closeGallery(toSettings) {
+  gallery?.stop();
+  $('gallery-sheet').hidden = true;
+  if (toSettings) toggleSheet($('settings-sheet'), $('settings-open'), true);
 }
 
 function addHistory(role, text) {
@@ -70,7 +107,15 @@ function addHistory(role, text) {
 }
 
 const ui = {
+  mood(tag) {
+    if (tag !== 'thinking') gotMood = true;
+    stage?.setMood(tag);
+  },
+  silence() {
+    stopSpeaking();
+  },
   userMessage(text) {
+    gotMood = false;
     $('last-input').textContent = text;
     $('welcome').hidden = true;
     $('subtitle-text').textContent = '';
@@ -87,12 +132,18 @@ const ui = {
   done(text) {
     if (text.trim()) addHistory('assistant', text);
     idleSignal();
+    // Hold the mood a while after she finishes, then let her settle.
+    if (stage) {
+      clearTimeout(stage.moodTimer);
+      stage.moodTimer = setTimeout(() => stage.setMood('neutral'), gotMood ? 14000 : 1500);
+    }
   },
   error(text) {
     $('welcome').hidden = true;
     $('subtitle-text').textContent = text;
     $('subtitle-text').dataset.tone = 'error';
     idleSignal();
+    stage?.setMood('concerned', 6000);
   },
   notice(text) {
     const node = $('notice');
@@ -151,58 +202,45 @@ function setupVoice() {
     if (!next) stopSpeaking();
   });
   onTts((event) => {
-    if (event.e === 'start') state.speaking = true;
-    else if (event.e === 'end') state.speaking = false;
+    if (event.e === 'chunk') voice.feed(event.d);
+    else if (event.e === 'idle') voice.idle();
     else if (event.e === 'error') ui.notice(`Voice: ${event.message}`);
-    if (event.e !== 'error') idleSignal();
   });
+  voice.setPreset(getSettings().voice.effect);
   syncVoiceButton();
 }
 
-function startAvatar(catalog) {
-  const images = new SpriteImages(catalog.frames);
-  let current = catalog.defaultId;
-  let revision = 0;
-  const show = async (frameId) => {
-    if (frameId === current) return;
-    current = frameId;
-    try {
-      const image = await images.get(frameId);
-      if (current === frameId) sprite.src = image.src;
-    } catch {
-      /* keep the previous drawing */
-    }
-  };
-  $('avatar-expression').textContent = catalog.frames.find((f) => f.id === catalog.defaultId)?.label ?? 'Neutral';
-  images.get(catalog.defaultId).then((image) => (sprite.src = image.src)).catch(() => {});
-  if (!catalog.animated) return;
-  const director = new AnimationDirector({
-    choices: catalog.choices,
-    frames: catalog.frames,
-    clips: catalog.clips,
-    settings: catalog.settings,
-  });
-  director.select(catalog.defaultId, ++revision, performance.now());
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const frame = (now) => {
-    const result = director.tick(now, {
-      expanded: !document.hidden,
-      active: state.active,
-      typing: state.typing,
-      speaking: state.speaking,
-      reduced: reduced.matches,
-    });
-    if (result) show(result.frameId);
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
+async function paintFallback(catalog) {
+  const image = new Image();
+  image.src = catalog.frames[0].url;
+  await image.decode();
+  const ctx = sprite.getContext('2d');
+  const size = sprite.width;
+  const scale = Math.min(size / image.width, size / image.height);
+  ctx.drawImage(image, (size - image.width * scale) / 2, (size - image.height * scale) / 2, image.width * scale, image.height * scale);
+  $('avatar-expression').textContent = 'Neutral';
+}
+
+async function startAvatar(catalog) {
+  if (catalog.source !== 'capri-pack') return paintFallback(catalog);
+  const patches = await loadFacePatches(catalog.faceBase);
+  stage = new CapriStage(sprite, catalog, patches);
+  stage.state = state;
+  stage.levelSource = () => voice.level;
+  stage.onLabel = (text) => ($('avatar-expression').textContent = text);
+  await stage.start();
 }
 
 async function boot() {
   const info = nativeInfo();
   $('capri-header-version').textContent = `v${info.versionName ?? 'dev'}`;
   setupSheets();
-  setupSettings((settings) => syncVoiceButton(settings));
+  setupSettings((settings) => {
+    syncVoiceButton(settings);
+    voice.setPreset(settings.voice.effect);
+  }, openGallery);
+  $('gallery-back').addEventListener('click', () => closeGallery(true));
+  $('gallery-close').addEventListener('click', () => closeGallery(false));
   chat = new Chat(ui, getSettings);
   for (const item of chat.messages) addHistory(item.role, item.content);
   setupComposer();
@@ -210,7 +248,8 @@ async function boot() {
   try {
     const catalog = await loadCatalog();
     document.body.dataset.art = catalog.source;
-    startAvatar(catalog);
+    catalogRef = catalog;
+    await startAvatar(catalog);
     setSignal('ONLINE', 'ready');
   } catch (error) {
     console.error(error);
@@ -218,4 +257,6 @@ async function boot() {
   }
 }
 
+// Handy for diagnosing in a remote debugger.
+window.__capri = { voice, get stage() { return stage; }, get gallery() { return gallery; } };
 boot();

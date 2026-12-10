@@ -291,3 +291,157 @@ body {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* Capri canvas and the avatar gallery (build 3) */
+#sprite {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+:root {
+  --settings-card-line: var(--sheet-line);
+  --settings-title: var(--cyan);
+  --settings-copy: #d5e4e7;
+}
+#gallery-sheet {
+  position: absolute;
+  z-index: 31;
+  inset: calc(8px + var(--safe-top)) 8px calc(8px + var(--safe-bottom));
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--sheet-bg);
+  border: 1px solid var(--sheet-line);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+#gallery-back {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 22px;
+}
+.avatar-gallery-stage,
+.avatar-gallery-thumbnail {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #080d13;
+}
+.avatar-gallery-stage {
+  block-size: clamp(220px, 38vh, 340px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  border: 1px solid var(--settings-card-line);
+  background-image:
+    radial-gradient(ellipse at 50% 75%, color-mix(in srgb, var(--settings-title) 12%, transparent), transparent 67%),
+    linear-gradient(transparent 23px, #82cecb19 24px),
+    linear-gradient(90deg, transparent 23px, #82cecb19 24px);
+  background-size: auto, 24px 24px, 24px 24px;
+  background-position: center;
+}
+.avatar-gallery-art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+.avatar-gallery-art > :is(canvas, img) {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1;
+  max-width: 100%;
+}
+.avatar-gallery-caption {
+  min-block-size: 2.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.35rem;
+}
+.avatar-gallery-caption h3 {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.94rem;
+  color: var(--cyan);
+}
+.avatar-gallery-caption button,
+.avatar-gallery-playback button,
+.avatar-gallery-categories button,
+.avatar-gallery-card {
+  min-height: 44px;
+  border: 1px solid var(--sheet-line);
+  background: #0a1720;
+  color: var(--settings-copy);
+  font: inherit;
+}
+.avatar-gallery-caption button {
+  flex: none;
+  min-width: 44px;
+}
+.avatar-gallery-playback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#avatar-gallery-play {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.avatar-gallery-playback button[aria-pressed='true'],
+.avatar-gallery-categories button[aria-pressed='true'] {
+  border-color: var(--cyan);
+  background: #12303a;
+  color: var(--cyan);
+}
+.avatar-gallery-status,
+.avatar-gallery-note {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.avatar-gallery-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0 8px;
+}
+.avatar-gallery-categories > button {
+  flex: 1 0 auto;
+  padding: 4px 8px;
+}
+.avatar-gallery-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr));
+  gap: 7px;
+  padding: 3px;
+}
+.avatar-gallery-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 5px;
+  padding: 4px 4px 6px;
+  min-width: 0;
+  font-size: 0.77rem;
+  line-height: 1.22;
+  text-align: center;
+}
+.avatar-gallery-card[aria-pressed='true'] {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.avatar-gallery-thumbnail {
+  display: block;
+  aspect-ratio: 1.2;
+  width: 100%;
+  border: 1px solid var(--settings-card-line);
+}
+.avatar-gallery-thumbnail img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

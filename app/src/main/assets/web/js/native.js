@@ -68,7 +68,13 @@ export function listModels(request) {
 }
 
 export const speak = (text, config) => bridge?.speak?.(text, JSON.stringify(config));
-export const stopSpeaking = () => bridge?.stopSpeaking?.();
+const stopHooks = new Set();
+/** Lets the page's own audio player stop together with native speech. */
+export const onStopSpeaking = (hook) => stopHooks.add(hook);
+export const stopSpeaking = () => {
+  bridge?.stopSpeaking?.();
+  for (const hook of stopHooks) hook();
+};
 export const onTts = (listener) =>
   subscribe((event) => {
     if (event.t === 'tts') listener(event);

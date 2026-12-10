@@ -14,7 +14,7 @@ const STORAGE = 'capri.settings.v1';
 const defaults = () => ({
   active: 'gemini',
   providers: {},
-  voice: { enabled: true, referenceId: '', model: 's2.1-pro-free', latency: 'balanced' },
+  voice: { enabled: true, referenceId: '', model: 's2.1-pro-free', latency: 'balanced', effect: 'cybernetic' },
 });
 
 export function loadSettings() {

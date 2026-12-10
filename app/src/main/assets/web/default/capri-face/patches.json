@@ -1,0 +1,45 @@
+{
+ "canvas": 1254,
+ "mouth": {
+  "small": [
+   608,
+   408,
+   53,
+   31
+  ],
+  "round": [
+   608,
+   408,
+   53,
+   37
+  ],
+  "wide": [
+   608,
+   408,
+   53,
+   34
+  ]
+ },
+ "eyes": {
+  "half": [
+   562,
+   341,
+   137,
+   91
+  ],
+  "closed": [
+   562,
+   341,
+   137,
+   91
+  ]
+ },
+ "blinkable": [
+  "neutral",
+  "attentive",
+  "focused",
+  "annoyed",
+  "surprised",
+  "excited"
+ ]
+}
